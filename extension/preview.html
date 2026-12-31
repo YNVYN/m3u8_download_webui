@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>M3U8 Studio Catcher — 弹窗预览</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #1b1e26;
+        display: grid;
+        place-items: center;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .note {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        font-size: 11px;
+        color: #6b7488;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="note">开发预览：chrome API 已用假数据桩替换</div>
+    <script>
+      // ---- 开发预览用的 chrome API 桩（仅在普通网页里打开时生效） ----
+      const demoStreams = [
+        {
+          id: 'a1',
+          url: 'https://cdn.example.com/hls/9f2b1c/master.m3u8',
+          kind: 'hls',
+          pageUrl: 'https://video.example.com/watch/12345',
+          pageTitle: '示例影片 第一集 · 在线观看',
+          title: '示例影片 S01E01',
+          ts: Date.now(),
+          status: 'ready',
+          duration: 2533,
+          live: false,
+          headers: { Referer: 'https://video.example.com/' },
+          variants: [
+            { kind: 'video', resolution: '1920x1080', height: 1080, bandwidth: 5200000, frameRate: 25, codecs: 'avc1.640028,mp4a.40.2', sizeEstimate: 1647000000, uri: 'https://cdn.example.com/1080.m3u8' },
+            { kind: 'video', resolution: '1280x720', height: 720, bandwidth: 2600000, frameRate: 25, codecs: 'avc1.4d401f,mp4a.40.2', sizeEstimate: 823000000, uri: 'https://cdn.example.com/720.m3u8' },
+            { kind: 'video', resolution: '854x480', height: 480, bandwidth: 1100000, frameRate: 25, codecs: 'avc1.4d401e,mp4a.40.2', sizeEstimate: 348000000, uri: 'https://cdn.example.com/480.m3u8' },
+          ],
+          audios: [{ language: 'zh', name: '中文' }],
+          subtitles: [],
+        },
+        {
+          id: 'a2',
+          url: 'https://cdn.example.com/live/channel1/index.m3u8',
+          kind: 'hls',
+          pageUrl: 'https://video.example.com/live/1',
+          pageTitle: '示例频道 · 直播',
+          title: '示例频道',
+          ts: Date.now() - 60000,
+          status: 'ready',
+          duration: null,
+          live: true,
+          headers: {},
+          variants: [{ kind: 'video', resolution: '1920x1080', height: 1080, bandwidth: 4200000, frameRate: 25, codecs: 'avc1.640028', sizeEstimate: null, uri: 'https://cdn.example.com/live/1.m3u8' }],
+          audios: [],
+          subtitles: [],
+        },
+      ];
+
+      const settings = { serverUrl: 'http://192.168.1.10:8080', token: '', autoSend: false };
+
+      // 预览参数：?noserver=1 显示"未配置服务器"状态，?empty=1 显示空捕获
+      const params = new URLSearchParams(location.search);
+      if (params.has('noserver')) settings.serverUrl = '';
+      if (params.has('empty')) demoStreams.length = 0;
+
+      window.chrome = {
+        tabs: { query: async () => [{ id: 1, title: '示例影片 第一集 - 在线观看', url: 'https://video.example.com/watch/12345' }] },
+        runtime: {
+          sendMessage: (msg, cb) => {
+            let resp = { ok: true };
+            if (msg.type === 'get-streams') resp = { streams: demoStreams };
+            else if (msg.type === 'get-settings') resp = settings;
+            else if (msg.type === 'ping') resp = { ok: true, version: '1.0.0', engine: { found: true, version: '0.6.0' } };
+            setTimeout(() => cb && cb(resp), 20);
+          },
+          onMessage: { addListener() {} },
+          openOptionsPage() {},
+        },
+        storage: { onChanged: { addListener() {} } },
+      };
+
+      (async () => {
+        const html = await (await fetch('popup.html')).text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) document.head.append(link);
+        document.body.innerHTML = doc.body.innerHTML;
+        document.querySelector('script[type="module"]')?.remove();
+        await import('./popup.js');
+      })();
+    </script>
+  </body>
+</html>

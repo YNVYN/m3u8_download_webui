@@ -1,0 +1,29 @@
+# 精简版：镜像里不含 ffmpeg 和 N_m3u8DL-RE，二进制由你挂载进 ./bin
+#
+#   1) 先把两个文件放进 ./bin（Linux 版）：
+#        bin/N_m3u8DL-RE     ← 官方 release 的 linux-x64 包解压出来
+#        bin/ffmpeg          ← 静态构建或系统里的 ffmpeg
+#      chmod +x bin/N_m3u8DL-RE bin/ffmpeg
+#      也可以跑一次：bash scripts/fetch-bins.sh
+#
+#   2) docker compose -f docker-compose.slim.yml up -d --build
+#
+services:
+  m3u8-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: slim
+    image: m3u8-studio:slim
+    container_name: m3u8-studio
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./downloads:/downloads
+      - ./data:/data
+      # 必须：这里放 N_m3u8DL-RE 与 ffmpeg
+      - ./bin:/data/bin
+    environment:
+      - TZ=Asia/Shanghai
+      - M3U8_TOKEN=${M3U8_TOKEN:-}

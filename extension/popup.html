@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M3U8 Studio Catcher</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="#fff"><path d="M9 6.5l9 5.5-9 5.5z" /></svg>
+        </div>
+        <div class="brand-text">
+          <b>M3U8 Studio</b>
+          <span>Catcher</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <button id="serverPill" class="pill" title="点击配置服务器">
+          <span class="dot" id="serverDot"></span>
+          <span id="serverText">未连接</span>
+        </button>
+        <button id="openOptions" class="icon-btn" title="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="setup" class="setup" hidden>
+      <div class="setup-title">
+        <b>连接你的下载服务</b>
+        <span>填一次，之后一键推送</span>
+      </div>
+      <div class="setup-row">
+        <input id="serverInput" type="text" placeholder="http://192.168.1.10:8080" spellcheck="false" />
+      </div>
+      <div class="setup-row">
+        <input id="tokenInput" type="password" placeholder="访问令牌（服务端没设就留空）" spellcheck="false" />
+        <button id="saveServer" class="btn btn-primary setup-btn">保存并连接</button>
+      </div>
+      <div class="setup-hint">示例：Docker 跑在本机就是 <code>http://localhost:8080</code>，跑在 NAS 上换成对应 IP。</div>
+    </section>
+
+    <main id="list" class="list"></main>
+
+    <section id="empty" class="empty" hidden>
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2M8 12h8" />
+        </svg>
+      </div>
+      <h2>还没嗅探到视频</h2>
+      <p>在网页上开始播放视频，然后点开这个扩展。支持 HLS(.m3u8)、DASH(.mpd) 与直播流。</p>
+      <div class="hint-row">
+        <span class="chip">自动显示清晰度</span>
+        <span class="chip">自动算时长</span>
+        <span class="chip">一键推送</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span id="footInfo">等待页面视频…</span>
+      <button id="clearBtn" class="link-btn" hidden>清空</button>
+    </footer>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

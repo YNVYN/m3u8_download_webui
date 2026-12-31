@@ -1,0 +1,25 @@
+services:
+  m3u8-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: m3u8-studio:latest
+    container_name: m3u8-studio
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # 成品视频：映射到宿主机上你想放的位置
+      - ./downloads:/downloads
+      # 任务记录、配置、分片缓存：不要随便删
+      - ./data:/data
+      # 可选：把自己的 N_m3u8DL-RE / ffmpeg 放这里，会优先于镜像内置的版本
+      #（文件名固定：N_m3u8DL-RE 与 ffmpeg，记得 chmod +x）
+      - ./bin:/data/bin
+    environment:
+      - TZ=Asia/Shanghai
+      # 可选：访问令牌，设置后 API 与插件都需要填同一个值
+      - M3U8_TOKEN=${M3U8_TOKEN:-}
+    # 如果你希望容器内能访问宿主机上的代理（Clash/v2ray 等），用下面这行
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>M3U8 Studio Catcher · 设置</title>
+    <style>
+      :root {
+        --bg: #08090d;
+        --panel: #12141c;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #eef1f8;
+        --muted: #8d95a9;
+        --faint: #5c6478;
+        --accent: #0d9488;
+        --ok: #35d39a;
+        --danger: #ff5f72;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(900px 480px at 10% -10%, rgba(13, 148, 136, 0.16), transparent 60%),
+          radial-gradient(700px 400px at 95% 0%, rgba(53, 200, 245, 0.1), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        font-size: 14px;
+        padding: 44px 22px 80px;
+      }
+      .wrap { max-width: 660px; margin: 0 auto; }
+      .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+      .mark {
+        width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+        background: linear-gradient(140deg, #0d9488, #0369a1);
+        box-shadow: 0 10px 24px -10px rgba(13, 148, 136, 0.9);
+      }
+      h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+      .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+      .card {
+        background: rgba(20, 22, 31, 0.72); border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px; backdrop-filter: blur(18px); margin-bottom: 14px;
+      }
+      .card h2 { font-size: 14px; margin: 0 0 4px; }
+      .card p.lead { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; line-height: 1.6; }
+      label.field { display: block; margin-bottom: 14px; }
+      .label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+      input[type='text'], input[type='password'] {
+        width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
+        background: rgba(8, 9, 13, 0.6); border: 1px solid var(--line); color: var(--text);
+        font-size: 13.5px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input:focus { border-color: rgba(13, 148, 136, 0.55); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.13); }
+      .hint { font-size: 11.5px; color: var(--faint); margin-top: 6px; line-height: 1.6; }
+      .row { display: flex; gap: 10px; align-items: center; }
+      .btn {
+        height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 560;
+        border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #0d9488, #0369a1); color: #fff;
+        box-shadow: 0 10px 22px -12px rgba(13, 148, 136, 0.9);
+      }
+      .btn-primary:hover { filter: brightness(1.07); }
+      .btn-ghost { background: rgba(255, 255, 255, 0.05); border-color: var(--line); color: var(--text); }
+      .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); }
+      .switch-row { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+      .switch {
+        width: 42px; height: 24px; border-radius: 99px; background: rgba(255, 255, 255, 0.13);
+        position: relative; cursor: pointer; transition: background 0.2s; border: none; flex: none;
+      }
+      .switch::after {
+        content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+        border-radius: 50%; background: #fff; transition: transform 0.2s;
+      }
+      .switch.on { background: linear-gradient(135deg, #0d9488, #0369a1); }
+      .switch.on::after { transform: translateX(18px); }
+      .status {
+        margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+        display: none; line-height: 1.6;
+      }
+      .status.show { display: block; }
+      .status.ok { color: #8ff0c9; background: rgba(53, 211, 154, 0.1); border: 1px solid rgba(53, 211, 154, 0.25); }
+      .status.bad { color: #ffadb6; background: rgba(255, 95, 114, 0.1); border: 1px solid rgba(255, 95, 114, 0.25); }
+      ol { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+        background: rgba(255, 255, 255, 0.06); padding: 2px 6px; border-radius: 5px; color: #7ff0e2;
+      }
+      .save-bar { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+      .saved-tip { font-size: 12px; color: var(--ok); opacity: 0; transition: opacity 0.2s; }
+      .saved-tip.show { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><path d="M9 6.5l9 5.5-9 5.5z" /></svg>
+        </div>
+        <div>
+          <h1>M3U8 Studio Catcher</h1>
+          <div class="sub">把浏览器里的视频，直接送进你自建的下载服务</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>服务器</h2>
+        <p class="lead">填写 M3U8 Studio 的访问地址。docker-compose 默认是 <code>http://localhost:8080</code>；如果部署在 NAS / 服务器上，请换成对应 IP 或域名。</p>
+
+        <label class="field">
+          <span class="label">服务器地址</span>
+          <input id="serverUrl" type="text" placeholder="http://192.168.1.10:8080" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span class="label">访问令牌（可选）</span>
+          <input id="token" type="password" placeholder="服务端设置了令牌才需要填写" spellcheck="false" />
+          <div class="hint">在网页版「设置 → 请求与安全」里可以查看或修改。</div>
+        </label>
+
+        <div class="row">
+          <button id="testBtn" class="btn btn-ghost">测试连接</button>
+          <span class="hint" style="margin: 0">会请求 /api/health 检查服务与引擎状态</span>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>行为</h2>
+        <div class="switch-row">
+          <button id="autoSend" class="switch"></button>
+          <div>
+            <b style="font-size: 13px">解析完成后自动推送到捕获中心</b>
+            <div class="hint" style="margin-top: 2px">关闭时，只有点「推送」或「一键下载」才会发给服务器，更省事也更保护隐私。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>怎么用</h2>
+        <ol>
+          <li>在网页上播放视频（拖动一下进度条，确保加载了清单）。</li>
+          <li>点击工具栏上的扩展图标，卡片会显示 <b>清晰度 / 时长 / 预计体积</b>。</li>
+          <li>选择想要的清晰度，点「一键下载」，任务会直接进入网页版队列。</li>
+        </ol>
+        <div class="hint" style="margin-top: 12px">
+          卡片上的清晰度和时长来自清单本身：HLS 主清单里的 RESOLUTION / BANDWIDTH / FRAME-RATE 给出分辨率、码率与帧率，
+          媒体清单里的 EXTINF 逐条累加就是播放时长，再按「码率 × 时长 ÷ 8」估算体积。
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <button id="saveBtn" class="btn btn-primary">保存设置</button>
+        <span id="savedTip" class="saved-tip">已保存</span>
+      </div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>
